@@ -81,6 +81,10 @@ jobs:
       version: ${{ steps.resolve.outputs.version }}
       prev_tag: ${{ steps.resolve.outputs.prev_tag }}
       should_release: ${{ steps.resolve.outputs.should_release }}
+      run_checks: ${{ steps.resolve.outputs.run_checks }}
+      mirror: ${{ steps.resolve.outputs.mirror }}
+      draft: ${{ steps.resolve.outputs.draft }}
+      prerelease: ${{ steps.resolve.outputs.prerelease }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -96,12 +100,22 @@ jobs:
           REQUESTED_REF: ${{ inputs.ref }}
           PUBLISH: ${{ inputs.publish }}
           BRANCH_GUARD: ${{ inputs.branch_guard }}
+          RUN_CHECKS: ${{ inputs.checks }}
+          MIRROR: ${{ inputs.mirror_gitee }}
+          DRAFT: ${{ inputs.draft }}
+          PRERELEASE: ${{ inputs.prerelease }}
         run: |
           set -euo pipefail
 
-          # Defaults hold for a tag-triggered run, where the inputs are empty.
+          # Defaults hold for a tag-triggered run, where the inputs are empty. `inputs.*` is
+          # empty there and a bare `if: inputs.checks != false` would compare null with false,
+          # which GitHub treats as equal and silently skips the step.
           publish="${PUBLISH:-true}"
           guard="${BRANCH_GUARD:-true}"
+          checks="${RUN_CHECKS:-true}"
+          mirror="${MIRROR:-true}"
+          draft="${DRAFT:-false}"
+          prerelease="${PRERELEASE:-false}"
           ref="${REQUESTED_REF:-${GITHUB_REF_NAME}}"
           echo "Deploy ref: ${ref}"
 
@@ -153,6 +167,10 @@ jobs:
             echo "version=${version}"
             echo "prev_tag=${prev}"
             echo "should_release=${publish}"
+            echo "run_checks=${checks}"
+            echo "mirror=${mirror}"
+            echo "draft=${draft}"
+            echo "prerelease=${prerelease}"
           } >> "$GITHUB_OUTPUT"
 
       - name: The release notes template must use the version placeholder
@@ -188,7 +206,7 @@ jobs:
           python3 scripts/extract_official_identity.py "$apk" "$assets" "$OFFICIAL_APK_SHA256"
           echo "DIPLAY_AUTH_ASSETS_DIR=$assets" >> "$GITHUB_ENV"
       - name: Unit tests and release lint
-        if: inputs.checks != false
+        if: needs.gate.outputs.run_checks == 'true'
         run: |
           if ! ./gradlew :shared:testDebugUnitTest :common:testDebugUnitTest :mobile:lintRelease --stacktrace > checks.log 2>&1; then
             grep -nE 'FAILED|tests completed|^e: |^error: ' checks.log | tail -60 || true
@@ -320,10 +338,10 @@ jobs:
           files: |
             release-assets/DiPlay-cn-v${{ needs.gate.outputs.version }}.apk
             release-assets/DiPlay-cn-v${{ needs.gate.outputs.version }}.apk.sha256
-          draft: ${{ inputs.draft }}
-          prerelease: ${{ inputs.prerelease }}
+          draft: ${{ needs.gate.outputs.draft }}
+          prerelease: ${{ needs.gate.outputs.prerelease }}
           overwrite_files: true
-          make_latest: ${{ inputs.prerelease != true && inputs.draft != true }}
+          make_latest: ${{ needs.gate.outputs.prerelease == 'false' && needs.gate.outputs.draft == 'false' }}
           generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -348,7 +366,7 @@ jobs:
       - gate
       - release
     # A draft Release is not public yet, so it must not be mirrored to Gitee.
-    if: needs.gate.outputs.should_release == 'true' && inputs.mirror_gitee != false && inputs.draft != true
+    if: needs.gate.outputs.should_release == 'true' && needs.gate.outputs.mirror == 'true' && needs.gate.outputs.draft == 'false'
     # macOS like release.yml: the cross-border upload from an Ubuntu runner truncated the APK.
     runs-on: macos-latest
     timeout-minutes: 20
