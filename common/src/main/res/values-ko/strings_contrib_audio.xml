@@ -3,7 +3,7 @@
     <string name="contrib_audio_home_choice_summary">%1$s · %2$s</string>
     <string name="contrib_audio_home_media_channel_label">미디어 오디오 스트림</string>
     <string name="contrib_audio_home_nav_channel_label">내비게이션 오디오 스트림</string>
-    <string name="contrib_audio_home_nav_channel_note">0 = 자동 라우팅. 1~20은 헤드 유닛에서 지원하는 경우 제조사별 출력을 포함한 레거시 오디오 스트림 ID를 선택합니다. 값을 탭해 미리 들어보세요. 변경 사항은 다시 연결할 때 적용됩니다.</string>
+    <string name="contrib_audio_home_nav_channel_note">0 = 자동: 전용 내비게이션 스트림(차기에서는 보통 14 또는 15)을 먼저 사용해 안내 음량이 음악과 분리되게 하고, 헤드 유닛이 거부하면 usage 라우팅으로 돌아갑니다. 1~20은 해당 레거시 스트림 ID를 강제합니다. 값을 탭해 미리 들어보세요. 변경 사항은 다시 연결할 때 적용됩니다.</string>
     <string name="contrib_audio_home_toggle_audio_focus">오디오 포커스</string>
     <string name="contrib_audio_home_toggle_audio_focus_desc">CarPlay 미디어가 오디오 포커스를 요청합니다. 활성화 중 소리가 사라지면(일부 헤드 유닛은 포커스를 제대로 처리하지 못함) 이 기능을 끄세요. 변경 사항은 다시 연결할 때 적용됩니다.</string>
     <string name="audio_focus_auto_yield">일시적인 포커스 손실 시 미디어 음소거</string>
