@@ -156,7 +156,7 @@ class UpdateCatalogTest {
     }
 
     private companion object {
-        const val GITHUB = "https://github.com/serein-morii/DiPlay-CN/releases/download/"
+        const val GITHUB = "https://github.com/FaaTang/DiPlay-CN/releases/download/"
         const val GITEE = "https://gitee.com/oneeyear/DiPlay-CN/releases/download/"
     }
 }

@@ -1,3 +1,9 @@
+## 0.2.22-cn.4 — 2026-12-07
+
+- **独立身份：改为自有的包名与签名。**包名从 `com.shihab.diplay.cn` 改为 `com.faatang.diplay`，发布签名换成项目自有密钥（不入仓库，CI 通过 `ANDROID_KEYSTORE_BASE64` 注入）。因此本包与官方 `com.shihab.diplay`、上游 CN 版 `com.shihab.diplay.cn` **三者可同时安装**；但与旧的 CN 版不再是升级关系，**首次安装需先卸载旧 CN 版**。debug 构建使用 `com.faatang.diplay.debug`，可与 release 版共存。
+- **应用内更新只查本仓库**：移除 Gitee 通道（本仓库不再镜像 Gitee，该通道发布的是另一个包名），保留 GitHub 与两个加速镜像；更新源指到本项目仓库。
+- 保留 cn.3 的全部内容（Android 11 导航/音乐音量分离等）。
+
 ## 0.2.22-cn.3 — 2026-12-07
 
 - **修复 Android 11 车机导航音量与音乐音量联动**（社区 PR #1，FaaTang，新增 `AudioChannelMapping` 与单元测试）：AOSP 把导航提示音的 usage 映射到 `STREAM_MUSIC`，自动路由下导航播报与音乐共用同一条音量。现在「导航音频流 = 自动」时优先改用专属导航音频流（比亚迪多为 14，失败再试 15），车机拒绝该流时回落 usage 路由；手动指定 1–20 的语义不变，设置项说明文案同步更新 8 种语言，改动在下次连接生效。

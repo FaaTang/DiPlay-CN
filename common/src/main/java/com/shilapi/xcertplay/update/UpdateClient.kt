@@ -9,10 +9,10 @@ import java.net.URL
 import java.net.URLConnection
 
 internal object UpdateClient {
-    internal const val GITEE_RELEASES_URL =
-        "https://gitee.com/api/v5/repos/oneeyear/DiPlay-CN/releases/latest"
+    // This fork publishes on one repository only; the former Gitee mirror is gone, so a
+    // Gitee channel would offer packages for a different application id.
     internal const val GITHUB_RELEASES_URL =
-        "https://api.github.com/repos/serein-morii/DiPlay-CN/releases?per_page=5"
+        "https://api.github.com/repos/FaaTang/DiPlay-CN/releases?per_page=5"
     private const val CONNECT_TIMEOUT_MILLIS = 10_000
     private const val READ_TIMEOUT_MILLIS = 30_000
     // Far above the release APKs (under 20 MB at v0.2.21). It stops a body that never ends.

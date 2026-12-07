@@ -1,3 +1,8 @@
+# DiPlay CN 0.2.22-cn.4 — 2026-12-07
+
+- Independent identity: package `com.faatang.diplay`, signed with a project key that is not in the repository (CI injects it from `ANDROID_KEYSTORE_BASE64`). It installs beside the official `com.shihab.diplay` app and beside upstream `com.shihab.diplay.cn` builds, but it is not an upgrade of them: an existing CN install has to be uninstalled once. Debug builds use `com.faatang.diplay.debug`. The in-app updater now reads this repository only (the Gitee channel is gone). versionCode 123→124.
+- Carries the cn.3 navigation/music volume fix unchanged. Physical vehicle acceptance still pending.
+
 # DiPlay CN 0.2.22-cn.3 — 2026-12-07
 
 - Fixes navigation volume tracking the music stream on Android 11 head units (#1, FaaTang, with unit tests): automatic navigation routing now prefers a dedicated navigation stream (14, then 15) and falls back to usage routing when the ROM rejects it; a manual 1–20 value keeps its old meaning. One Settings note reworded in eight locales; no other user-visible strings added. versionCode 122→123. Local repository workflow verification recorded in the release; physical vehicle acceptance still pending.

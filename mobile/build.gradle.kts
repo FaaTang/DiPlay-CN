@@ -16,11 +16,13 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.shihab.diplay.cn"
+        // Independent identity: installs beside the official com.shihab.diplay app and beside
+        // every com.shihab.diplay.cn build from the upstream CN project.
+        applicationId = "com.faatang.diplay"
         minSdk = 25
         targetSdk = 37
-        versionCode = 123
-        versionName = "0.2.22-cn.3"
+        versionCode = 124
+        versionName = "0.2.22-cn.4"
 
     }
 
@@ -30,25 +32,29 @@ android {
 
     signingConfigs {
         create("release") {
-            val storePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
-            if (storePath != null) {
-                storeFile = file(storePath)
-                storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").getOrElse("")
-                keyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").getOrElse("")
-                keyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").getOrElse("")
-            } else {
-                // PUBLIC legacy CN key retained only for in-place update compatibility.
-                // It cannot authenticate the publisher of an APK; see SECURITY.md.
-                storeFile = rootProject.file("signing/diplay-cn.jks")
-                storePassword = "diplay-cn"
-                keyAlias = "diplaycn"
-                keyPassword = "diplay-cn"
+            // The release key never lives in the source tree. CI decodes it from the
+            // ANDROID_KEYSTORE_BASE64 secret into $RUNNER_TEMP and exports the four
+            // ANDROID_KEYSTORE_* variables; a local build can export the same variables or
+            // drop a git-ignored signing/keystore.properties with storeFile, storePassword,
+            // keyAlias and keyPassword. scripts/check_public_tree.py rejects keystores.
+            val localProperties = rootProject.file("signing/keystore.properties")
+            val local = java.util.Properties().apply {
+                if (localProperties.isFile) localProperties.inputStream().use { load(it) }
             }
+            fun setting(environment: String, property: String): String? =
+                providers.environmentVariable(environment).orNull ?: local.getProperty(property)
+
+            setting("ANDROID_KEYSTORE_PATH", "storeFile")?.let { storeFile = file(it) }
+            storePassword = setting("ANDROID_KEYSTORE_PASSWORD", "storePassword")
+            keyAlias = setting("ANDROID_KEY_ALIAS", "keyAlias")
+            keyPassword = setting("ANDROID_KEY_PASSWORD", "keyPassword")
         }
     }
 
     buildTypes {
+        // A debug build installs beside a release build instead of colliding with it.
         debug {
+            applicationIdSuffix = ".debug"
         }
         release {
             optimization {

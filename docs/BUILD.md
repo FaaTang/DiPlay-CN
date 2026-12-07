@@ -152,7 +152,24 @@ Set these environment variables locally:
 | `ANDROID_KEY_ALIAS` | Signing key alias |
 | `ANDROID_KEY_PASSWORD` | Signing key password |
 
-Keep the keystore and passwords outside Git.
+The release key is **not** in this repository; generate your own and keep it outside Git:
+
+```sh
+keytool -genkeypair -keystore diplay-release.p12 -storetype PKCS12 -alias faatang-diplay \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Instead of exporting the variables you can drop a git-ignored `signing/keystore.properties`:
+
+```properties
+storeFile=/absolute/path/to/diplay-release.p12
+storePassword=...
+keyAlias=faatang-diplay
+keyPassword=...
+```
+
+Environment variables win over the properties file. CI decodes `ANDROID_KEYSTORE_BASE64` into the four variables, so a release build there never needs a local key.
+`signing/diplay-cn.jks` is the retired public key of the upstream CN package; this project no longer signs with it.
 Run the release checks and build:
 
 ```sh

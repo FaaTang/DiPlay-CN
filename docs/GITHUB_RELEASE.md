@@ -1,20 +1,26 @@
 # DiPlay CN {{VERSION}}
 
-基于官方 DiPlay v0.2.22。包名 `com.shihab.diplay.cn`，可与官方版并存。覆盖安装上一版 CN 即可保留设置。
+基于官方 DiPlay v0.2.22。
+
+**这是独立构建（新包名 + 新签名）。** 包名 `com.faatang.diplay`，可与官方版 `com.shihab.diplay`、以及上游 CN 项目的 `com.shihab.diplay.cn` **同时安装**。
+
+**从旧 CN 版迁移：**因为包名和签名都换了，本版**不能覆盖升级** 旧的 `com.shihab.diplay.cn`。首次安装前请先卸载旧的 CN 版（设置会丢），再安装本包；之后同包名的新版本可正常覆盖升级并保留设置。
 
 **测试范围：** 实车验证车辆为 **2025 款比亚迪汉 DM-i，车机 DiLink 5.0**。其他车型、其他车机系统不保证所有功能可用；请自行测试，或拉取源代码按本车修改。
 
 **下载**
 
 - APK：本 Release 附带的 `DiPlay-cn-v{{VERSION}}.apk`
-- 完整优化记录：[docs/CN_OPTIMIZATIONS.md](https://github.com/serein-morii/DiPlay-CN/blob/main/docs/CN_OPTIMIZATIONS.md)
+- 完整优化记录：[docs/CN_OPTIMIZATIONS.md](https://github.com/FaaTang/DiPlay-CN/blob/main/docs/CN_OPTIMIZATIONS.md)
 
-**签名风险：**为保留旧版 CN 的覆盖升级能力，当前 Android 发布签名密钥已公开；“签名一致”不能证明 APK 来自本项目。只从本仓库列出的 GitHub/Gitee 发布页下载，勿安装转发或未知镜像的 APK。详情：[SECURITY.md](https://github.com/serein-morii/DiPlay-CN/blob/main/SECURITY.md)。
+**签名：**本构建使用项目自有的发布密钥签名，密钥不在仓库内。“签名一致”现在只证明安装包来自本项目；升级必须使用本项目的后续版本。只从本仓库的 Releases 下载，勿安装转发或未知镜像的 APK。详情：[SECURITY.md](https://github.com/FaaTang/DiPlay-CN/blob/main/SECURITY.md)。
 
 **本版更新**
 
-- **修复（Android 11 车机）：导航音量与音乐音量不再联动**（社区 PR #1，FaaTang，带单元测试）。AOSP 把导航提示音的 usage 归到 `STREAM_MUSIC`，自动路由下导航播报与音乐共用同一条音量。本版在「导航音频流 = 自动」时改为优先使用车机专属的导航音频流（比亚迪多为 14，失败再试 15），车机拒绝该流时自动回落 usage 路由；手动指定 1–20 的行为不变。设置项说明文案同步更新（8 种语言），改动在下次连接生效。
-- 保留 v0.2.22-cn.2 全部内容：五个社区修复（display-only Now Playing #1291、Wi-Fi 丢包静音填充 #1206、ADB 读无进展快速失败 #1300、畸形有线 0x4300 帧容错 #1301、受检异常回落 usage 路由 #1295）、转向侧影像（实验性）、音乐走车机蓝牙（实验性）、转向卡下下路口预览、CN 四通道更新器等。
+- **独立身份：**包名改为 `com.faatang.diplay`，改用自有发布签名；与官方版、上游 CN 版三者可共存。旧 CN 版需卸载一次。
+- **应用内更新只查本仓库：**移除了 Gitee 通道（本仓库不再镜像 Gitee，且该通道发布的是另一个包名），保留 GitHub 与两个加速镜像。
+- **修复（Android 11 车机）：导航音量与音乐音量不再联动**（社区 PR #1，带单元测试）。AOSP 把导航提示音的 usage 归到 `STREAM_MUSIC`，自动路由下导航播报与音乐共用同一条音量。本版在「导航音频流 = 自动」时改为优先使用车机专属的导航音频流（比亚迪多为 14，失败再试 15），车机拒绝该流时自动回落 usage 路由；手动指定 1–20 的行为不变。设置项说明文案同步更新（8 种语言），改动在下次连接生效。
+- 保留 v0.2.22-cn.2 全部内容：五个社区修复（display-only Now Playing #1291、Wi-Fi 丢包静音填充 #1206、ADB 读无进展快速失败 #1300、畸形有线 0x4300 帧容错 #1301、受检异常回落 usage 路由 #1295）、转向侧影像（实验性）、音乐走车机蓝牙（实验性）、转向卡下下路口预览等。
 - 本版未实车验证。若你的车机导航流不是 14 / 15，音量仍联动，请在「音频 → 导航音频流」手动试值并反馈。
 
 请安装在车机上，不要安装在 iPhone 上。车机必须允许安装 APK。

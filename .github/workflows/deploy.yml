@@ -196,6 +196,27 @@ jobs:
           curl -fsSL -o "$apk" "$OFFICIAL_APK_URL"
           python3 scripts/extract_official_identity.py "$apk" "$assets" "$OFFICIAL_APK_SHA256"
           echo "DIPLAY_AUTH_ASSETS_DIR=$assets" >> "$GITHUB_ENV"
+      - name: Install the release signing key
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not set. A release APK must be signed with the project key."
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/diplay-release.p12"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+          {
+            echo "ANDROID_KEYSTORE_PATH=$keystore"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
       - name: Cache the Robolectric SDK jars
         # Robolectric fetches android-all-instrumented from Maven at test time. When that
         # fetch fails it reports the whole class as "classMethod FAILED", which reads like a
@@ -243,6 +264,17 @@ jobs:
           set -euo pipefail
           python3 scripts/check_public_tree.py
           python3 scripts/verify_apk_identity.py mobile/build/outputs/apk/release/mobile-release.apk
+      - name: Record the APK signing certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          apksigner verify --print-certs mobile/build/outputs/apk/release/mobile-release.apk | tee signer.txt
+          {
+            echo "### Signer"
+            echo '```'
+            grep -E 'Signer #1 certificate (DN|SHA-256)' signer.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Prepare release files
         shell: bash
         env:

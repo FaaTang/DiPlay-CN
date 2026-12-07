@@ -2,11 +2,11 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-為相容的比亞迪 Android 車機提供有線與無線 CarPlay，採用熟悉的 DiAuto 介面。此 CN 社群版本的套件名稱為 `com.shihab.diplay.cn`，可與官方 DiPlay 並存。
+為相容的比亞迪 Android 車機提供有線與無線 CarPlay，採用熟悉的 DiAuto 介面。此建置的套件名稱為 `com.faatang.diplay`，可與官方 DiPlay 及上游 CN 版（`com.shihab.diplay.cn`）同時安裝。
 
 > 專案以比亞迪汽車為主要支援對象。其他品牌可能可以執行，但不在一般支援範圍內；特定韌體的個別整合不代表整個品牌受到支援。
 
-[下載 CN 版本](https://github.com/serein-morii/DiPlay-CN/releases/latest) · [Gitee 國內下載](https://gitee.com/oneeyear/DiPlay-CN/releases/latest) · [回報 CN 問題](https://github.com/serein-morii/DiPlay-CN/issues/new)
+[下載 CN 版本](https://github.com/FaaTang/DiPlay-CN/releases/latest) · [回報 CN 問題](https://github.com/FaaTang/DiPlay-CN/issues/new)
 
 ![DiPlay 主畫面](site/assets/home.png)
 

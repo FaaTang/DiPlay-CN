@@ -1,6 +1,6 @@
 # DiPlay CN
 
-本仓库基于上游 DiPlay `v0.2.22`。桌面名称为 **DiPlay CN**，包名为 `com.shihab.diplay.cn`，可与官方正式版并存。
+本仓库基于上游 DiPlay `v0.2.22`。桌面名称为 **DiPlay CN**，包名为 `com.faatang.diplay`，是独立构建：可与官方正式版、以及上游 CN 版（`com.shihab.diplay.cn`）同时安装。
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
@@ -10,22 +10,22 @@
 >
 > **测试车辆：2025 款比亚迪汉 DM-i，车机 DiLink 5.0。** 其他车型、其他车机系统不保证所有功能可用。请自行测试，或拉取源代码按本车修改。
 
-[下载最新版](https://github.com/serein-morii/DiPlay-CN/releases/latest) · [Gitee 国内下载](https://gitee.com/oneeyear/DiPlay-CN/releases/latest) · [CN 优化日志](docs/CN_OPTIMIZATIONS.md) · [全部发版](https://github.com/serein-morii/DiPlay-CN/releases) · [完整说明](README.md)
+[下载最新版](https://github.com/FaaTang/DiPlay-CN/releases/latest) · [CN 优化日志](docs/CN_OPTIMIZATIONS.md) · [全部发版](https://github.com/FaaTang/DiPlay-CN/releases) · [完整说明](README.md)
 
-**签名风险提示：**CN 发布签名密钥已公开，Android 显示“签名一致”不能证明安装包由本项目发布。请只从上方列出的发布页下载；详见[签名限制说明](SECURITY.md)。为保留现有用户覆盖升级，暂不更换包名。
+**签名说明：**本构建使用项目自有的发布密钥（不在仓库内）签名，包名已改为 `com.faatang.diplay`。因此它**不能覆盖升级**旧的 `com.shihab.diplay.cn`：首次安装请先卸载旧 CN 版；之后同包名的新版本可直接覆盖并保留设置。详见[签名说明](SECURITY.md)。
 
 ## CN 优化了什么
 
 每一版改动都记录在 **[CN 优化日志](docs/CN_OPTIMIZATIONS.md)**：什么时间、改了什么、为什么改。当前基于官方 `v0.2.22`。
 
 - 自定义转向卡 CN 增强版：大小 30%–95%、透明度 20%–100% 滑块；昼夜玻璃跟随车机；卡片下方行程信息条（到达 · 时长 · 里程）；无线切换掉线不清卡。
-- 应用内更新（`0.2.10-cn.8` 起）：关于 → 检查更新，直接下载安装下一版，覆盖升级、设置保留。四通道：Gitee（默认）/ GitHub / gh-proxy.com / ghproxy.net。
+- 应用内更新（`0.2.10-cn.8` 起）：关于 → 检查更新，直接下载安装下一版，覆盖升级、设置保留。三个通道：GitHub（默认）/ gh-proxy.com / ghproxy.net。
 - 开机自启 · ADB 修复：部分固件拦截开机广播时，一键把 DiPlay 加入后台白名单。
 - CarPlay 期间延时暂停车机蓝牙（可选，5/10/15/30 秒）：来电只走 CarPlay，配对不受影响。
 - 仪表盘地图新增「更小」档（125% 码流）：内容更多更精细。
 - 车机语言不支持时默认简体中文；AirPlay 已连接后跳过无线切换看门狗，避免误重连。
 - DiLink 5 仪表全屏／小屏自动切换、自定义转向卡位置预览、连接阶段提示，以及可选的已选 iPhone 蓝牙重连自动连接。
-- 自 `0.2.10-cn.4` 起固定签名密钥，新版本直接覆盖安装、设置保留。
+- 自 `0.2.22-cn.4` 起使用项目自有签名密钥（不入仓库）；同包名新版本直接覆盖安装、设置保留。
 
 ## 0.2.22 — CN 同步版
 
@@ -35,7 +35,7 @@
 - **连接**：插着线重新连接时，有线 CarPlay 第一次就能连上；连接失败时，CarPlay 画面和主页会说明原因以及应该怎么改。
 - **语言**：新增韩语和土耳其语。
 - **新选项（默认关闭）**：在桌面卡片中保留 CarPlay、导航提示音请求音频焦点、按通话本身的采样率通话、DiLink 3.0 全屏仪表地图，以及腾势 N9 的仪表地图。
-- **CN 功能继续保留**：四通道更新及已校验 APK 本地复用、完整分类下滑设置、DiLink 5 仪表全屏／小屏联动、自定义转向卡和独立包名；CN 版维持 Android 7.1（API 25）起。
+- **CN 功能继续保留**：镜像更新及已校验 APK 本地复用、完整分类下滑设置、DiLink 5 仪表全屏／小屏联动、自定义转向卡和独立包名；CN 版维持 Android 7.1（API 25）起。
 
 [0.2.22 完整说明](docs/RELEASE-NOTES-0.2.22.md)包含贡献链接及功能限制；构建和验证信息见[验证记录](docs/VALIDATION.md)。Android 7.0–8.1 尚需实车验证，不宣称所有车型的连接、音频或 Siri 问题均已解决。可选功能请停车后测试。
 

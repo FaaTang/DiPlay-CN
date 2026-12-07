@@ -5,10 +5,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdateChannelsTest {
-    @Test fun giteeIsTheDefaultWithGithubFallback() {
-        val sources = UpdateChannels.sources(1)
-        assertEquals(UpdateClient.GITEE_RELEASES_URL, sources.first().releasesUrl)
-        assertEquals(UpdateClient.GITHUB_RELEASES_URL, sources.last().releasesUrl)
+    @Test fun githubIsTheDefaultSource() {
+        assertEquals(listOf(UpdateClient.GITHUB_RELEASES_URL), UpdateChannels.sources(1).map { it.releasesUrl })
+        assertEquals(listOf(UpdateClient.GITHUB_RELEASES_URL), UpdateChannels.sources(0).map { it.releasesUrl })
     }
 
     @Test fun mirrorChoiceAppliesToBothMetadataAndAssets() {
