@@ -196,14 +196,34 @@ jobs:
           curl -fsSL -o "$apk" "$OFFICIAL_APK_URL"
           python3 scripts/extract_official_identity.py "$apk" "$assets" "$OFFICIAL_APK_SHA256"
           echo "DIPLAY_AUTH_ASSETS_DIR=$assets" >> "$GITHUB_ENV"
+      - name: Cache the Robolectric SDK jars
+        # Robolectric fetches android-all-instrumented from Maven at test time. When that
+        # fetch fails it reports the whole class as "classMethod FAILED", which reads like a
+        # test regression. Caching the jars keeps a release run off that download.
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts', 'samples/home/build.gradle.kts') }}
       - name: Unit tests and release lint
         if: needs.gate.outputs.run_checks == 'true'
         run: |
-          if ! ./gradlew :shared:testDebugUnitTest :common:testDebugUnitTest :mobile:lintRelease --stacktrace > checks.log 2>&1; then
-            grep -nE 'FAILED|tests completed|^e: |^error: ' checks.log | tail -60 || true
-            tail -60 checks.log
-            exit 1
-          fi
+          set -uo pipefail
+          # One bounded retry: a transient Maven fetch inside the suite is not a release blocker.
+          for attempt in 1 2; do
+            if ./gradlew :shared:testDebugUnitTest :common:testDebugUnitTest :mobile:lintRelease \
+                --stacktrace > "checks-${attempt}.log" 2>&1; then
+              tail -5 "checks-${attempt}.log"
+              echo "Checks passed on attempt ${attempt}"
+              exit 0
+            fi
+            grep -nE 'Failed to fetch maven artifact|FAILED|tests completed|^e: |^error: ' \
+              "checks-${attempt}.log" | tail -40 || true
+            if [ "$attempt" = 1 ]; then
+              echo "::warning::checks failed on attempt 1; retrying once (a Robolectric artifact fetch is the usual transient cause)"
+            fi
+          done
+          tail -60 checks-2.log
+          exit 1
       - name: Build standalone release APK
         run: ./gradlew :mobile:assembleStandaloneRelease --stacktrace
       - name: Save build diagnostics on failure
@@ -212,7 +232,7 @@ jobs:
         with:
           name: deploy-failure-diagnostics
           path: |
-            checks.log
+            checks-*.log
             common/build/test-results/testDebugUnitTest/
             shared/build/test-results/testDebugUnitTest/
             mobile/build/reports/lint-results-release.html
