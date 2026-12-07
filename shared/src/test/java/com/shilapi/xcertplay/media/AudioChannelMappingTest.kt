@@ -125,6 +125,44 @@ class AudioChannelMappingTest {
         )
     }
 
+    @Test
+    fun automaticNavigationPrefersADedicatedStreamSoVolumeStaysSeparateFromMusic() {
+        val guidance = AudioChannelMapper.map("default", 100, AudioChannelMappingMode.MOBILE_COMPATIBLE, 14)
+        assertEquals(
+            listOf(14, 15),
+            AudioChannelMapper.navigationStreamCandidates(guidance, mediaChannel = 0, navigationChannel = 0, advancedMapping = false),
+        )
+        assertEquals(14, AudioChannelMapper.resolveStreamOverride(guidance, 0, 0, false))
+        assertEquals(
+            listOf(15, 14),
+            AudioChannelMapper.navigationStreamCandidates(
+                guidance.copy(streamType = 15), mediaChannel = 0, navigationChannel = 0, advancedMapping = false,
+            ),
+        )
+        // Advanced automotive usage routing keeps automatic navigation on usage attributes.
+        assertEquals(
+            emptyList<Int>(),
+            AudioChannelMapper.navigationStreamCandidates(guidance, 0, 0, advancedMapping = true),
+        )
+        assertEquals(0, AudioChannelMapper.resolveStreamOverride(guidance, 0, 0, true))
+        // An explicit Settings value still wins, including forcing media's stream.
+        assertEquals(
+            listOf(AudioManager.STREAM_MUSIC),
+            AudioChannelMapper.navigationStreamCandidates(
+                guidance, 0, navigationChannel = AudioManager.STREAM_MUSIC, advancedMapping = false,
+            ),
+        )
+        val media = AudioChannelMapper.map("media", 100, AudioChannelMappingMode.MOBILE_COMPATIBLE)
+        assertEquals(
+            emptyList<Int>(),
+            AudioChannelMapper.navigationStreamCandidates(media, mediaChannel = 0, navigationChannel = 14, false),
+        )
+        assertEquals(
+            listOf(5),
+            AudioChannelMapper.navigationStreamCandidates(media, mediaChannel = 5, navigationChannel = 0, false),
+        )
+    }
+
     private fun assertMapped(
         mode: AudioChannelMappingMode,
         audioType: String,

@@ -54,6 +54,52 @@ internal object AudioChannelMapper {
         !advanced && map(audioType, payloadType, AudioChannelMappingMode.MOBILE_COMPATIBLE).channel == AudioChannel.NAVIGATION
 
     /**
+     * Chooses the AudioTrack stream override for a mapped CarPlay channel.
+     *
+     * `0` keeps usage-based routing. A non-zero Settings value forces that legacy stream.
+     * For navigation with automatic routing, AOSP maps navigation-guidance usage to
+     * [AudioManager.STREAM_MUSIC], so guidance and music share one volume on typical Android 11
+     * car ROMs. Prefer the mapped dedicated navigation stream (BYD uses 14/15) unless advanced
+     * automotive usage routing is on; LegacyAudioFallback returns to usage when the ROM rejects
+     * that stream.
+     */
+    fun resolveStreamOverride(
+        selection: AudioChannelSelection,
+        mediaChannel: Int,
+        navigationChannel: Int,
+        advancedMapping: Boolean,
+    ): Int = navigationStreamCandidates(selection, mediaChannel, navigationChannel, advancedMapping)
+        .firstOrNull() ?: 0
+
+    /**
+     * Legacy stream IDs to try for [selection], in order. Automatic navigation tries the preferred
+     * car stream and then the other common BYD navigation id (14/15) before usage fallback.
+     */
+    fun navigationStreamCandidates(
+        selection: AudioChannelSelection,
+        mediaChannel: Int,
+        navigationChannel: Int,
+        advancedMapping: Boolean,
+    ): List<Int> = when (selection.channel) {
+        AudioChannel.MEDIA -> listOfNotNull(mediaChannel.takeIf { it != 0 })
+        AudioChannel.NAVIGATION -> when {
+            navigationChannel != 0 -> listOf(navigationChannel)
+            advancedMapping -> emptyList()
+            else -> {
+                val preferred = selection.streamType.takeIf { it in 1..20 && it != AudioManager.STREAM_MUSIC }
+                    ?: DEFAULT_NAVIGATION_STREAM_TYPE
+                val alternate = when (preferred) {
+                    14 -> 15
+                    15 -> 14
+                    else -> DEFAULT_NAVIGATION_STREAM_TYPE.takeIf { it != preferred }
+                }
+                listOfNotNull(preferred, alternate).distinct()
+            }
+        }
+        else -> emptyList()
+    }
+
+    /**
      * When the car Bluetooth radio is off there is no SCO, so a CarPlay telephony stream has to
      * play on the media speaker instead of the phone usage.
      */

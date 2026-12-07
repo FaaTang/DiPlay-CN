@@ -4,7 +4,7 @@
     <string name="contrib_audio_home_choice_summary">%1$s · %2$s</string>
     <string name="contrib_audio_home_media_channel_label">Stream audio multimediale</string>
     <string name="contrib_audio_home_nav_channel_label">Stream audio di navigazione</string>
-    <string name="contrib_audio_home_nav_channel_note">0 = instradamento automatico. I valori da 1 a 20 selezionano gli ID legacy degli stream audio, inclusi gli output specifici del produttore, se supportati dalla head unit. Tocca un valore per ascoltarne l’anteprima. Le modifiche si applicano alla riconnessione.</string>
+    <string name="contrib_audio_home_nav_channel_note">0 = automatico: prova uno stream di navigazione dedicato (spesso 14 o 15 sulle head unit) così il volume delle indicazioni resta separato dalla musica; se la head unit lo rifiuta, torna all’instradamento per usage. I valori da 1 a 20 forzano quell’ID legacy. Tocca un valore per l’anteprima. Le modifiche si applicano alla riconnessione.</string>
     <string name="contrib_audio_home_toggle_audio_focus">Focus audio</string>
     <string name="contrib_audio_home_toggle_audio_focus_desc">I contenuti multimediali di CarPlay acquisiscono il focus audio. Se l’audio scompare quando è attivo (alcune head unit gestiscono male il focus), disattivalo. Le modifiche si applicano alla riconnessione.</string>
     <string name="audio_focus_auto_yield">Silenzia i contenuti multimediali quando il focus audio viene perso temporaneamente</string>

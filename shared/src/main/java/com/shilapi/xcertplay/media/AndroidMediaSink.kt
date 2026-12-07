@@ -238,7 +238,20 @@ class AndroidMediaSink(
         appContext,
         promptFocusEnabled = navigationPromptAudioFocus,
         audioFocusEnabled = audioFocusEnabled,
-        attributes = { navigationRouteAttributes(navigationChannel) },
+        attributes = {
+            navigationRouteAttributes(
+                AudioChannelMapper.resolveStreamOverride(
+                    selection = AudioChannelSelection(
+                        AudioChannel.NAVIGATION,
+                        AudioContentType.SPEECH,
+                        navigationStreamType,
+                    ),
+                    mediaChannel = mediaChannel,
+                    navigationChannel = navigationChannel,
+                    advancedMapping = advancedAudioChannelMapping,
+                ),
+            )
+        },
         report = onAudioDiagnostic,
     )
 
@@ -2018,7 +2031,13 @@ private class AudioRenderer(
         }
         val selection = mappedSelection()
         mappedChannel = selection.channel
-        val streamOverride = channelOverride(selection.channel)
+        val streamCandidates = AudioChannelMapper.navigationStreamCandidates(
+            selection = selection,
+            mediaChannel = mediaChannel,
+            navigationChannel = navigationChannel,
+            advancedMapping = advancedAudioChannelMapping,
+        )
+        val streamOverride = streamCandidates.firstOrNull() ?: 0
         actualLegacyStreamType = streamOverride.takeIf { it != 0 }
         var attributes = audioAttributesFor(selection, streamOverride)
         trackAttributes = attributes
@@ -2028,7 +2047,7 @@ private class AudioRenderer(
         val built: AudioTrack
         var routeLabel: String
         diagnosticStage = "track-build"
-        if (streamOverride == 0) {
+        if (streamCandidates.isEmpty()) {
             attributes = audioAttributesFor(selection)
             routeLabel = "usage"
             built = AudioTrack.Builder()
@@ -2038,29 +2057,47 @@ private class AudioRenderer(
                 .setBufferSizeInBytes(plan.trackBufferBytes)
                 .build()
         } else {
-            val streamType = streamOverride
-            routeLabel = "streamType=$streamType"
-            built = LegacyAudioFallback.build(
-                createLegacy = {
+            var acceptedStream: Int? = null
+            var track: AudioTrack? = null
+            for (streamType in streamCandidates) {
+                diagnosticStage = "track-build-stream-$streamType"
+                val candidate = try {
+                    @Suppress("DEPRECATION")
                     AudioTrack(streamType, format.sampleRate, channelMask, encoding,
                         plan.trackBufferBytes, AudioTrack.MODE_STREAM)
-                },
-                isInitialized = { it.state == AudioTrack.STATE_INITIALIZED },
-                release = { it.release() },
-                createFallback = {
-                    diagnosticStage = "track-fallback-build"
-                    routeLabel = "streamType=$streamType(fallback=usage)"
-                    actualLegacyStreamType = null
-                    Log.w(TAG, "streamType=$streamType rejected by this ROM; falling back to usage-based track")
-                    attributes = audioAttributesFor(selection)
-                    AudioTrack.Builder()
-                        .setAudioAttributes(attributes)
-                        .setAudioFormat(pcmFormat(encoding, channelMask))
-                        .setTransferMode(AudioTrack.MODE_STREAM)
-                        .setBufferSizeInBytes(plan.trackBufferBytes)
-                        .build()
-                },
-            )
+                } catch (_: Exception) {
+                    null
+                }
+                if (candidate != null && candidate.state == AudioTrack.STATE_INITIALIZED) {
+                    acceptedStream = streamType
+                    track = candidate
+                    break
+                }
+                candidate?.release()
+                Log.w(TAG, "streamType=$streamType rejected by this ROM; trying next navigation route")
+            }
+            if (track != null && acceptedStream != null) {
+                routeLabel = "streamType=$acceptedStream"
+                actualLegacyStreamType = acceptedStream
+                attributes = audioAttributesFor(selection, acceptedStream)
+                built = track
+            } else {
+                diagnosticStage = "track-fallback-build"
+                routeLabel = "streamType=${streamCandidates.joinToString(",")}(fallback=usage)"
+                actualLegacyStreamType = null
+                Log.w(
+                    TAG,
+                    "navigation stream candidates ${streamCandidates.joinToString(",")} rejected; " +
+                        "falling back to usage-based track",
+                )
+                attributes = audioAttributesFor(selection)
+                built = AudioTrack.Builder()
+                    .setAudioAttributes(attributes)
+                    .setAudioFormat(pcmFormat(encoding, channelMask))
+                    .setTransferMode(AudioTrack.MODE_STREAM)
+                    .setBufferSizeInBytes(plan.trackBufferBytes)
+                    .build()
+            }
         }
         track = built
         if (mappedChannel == AudioChannel.PHONE) {
@@ -2107,16 +2144,10 @@ private class AudioRenderer(
                 "mode=${if (advancedAudioChannelMapping) AudioChannelMappingMode.AUTOMOTIVE_BUS else AudioChannelMappingMode.MOBILE_COMPATIBLE} " +
                 "channel=${selection.channel} usage=${usageFor(selection.channel)} " +
                 "contentType=${contentTypeFor(selection.contentType)} " +
-                "streamOverride=$streamOverride " +
+                "streamCandidates=${streamCandidates.joinToString(",", "[", "]")} " +
+                "streamOverride=${actualLegacyStreamType ?: 0} " +
                 "focus=${if (audioFocusEnabled) "on" else "off"}",
         )
-    }
-
-    /** 0 uses usage-based routing; 1–20 attempt legacy stream types supported by the head unit. */
-    private fun channelOverride(channel: AudioChannel): Int = when (channel) {
-        AudioChannel.MEDIA -> mediaChannel
-        AudioChannel.NAVIGATION -> navigationChannel
-        else -> 0
     }
 
     fun setNavigationAttenuationDb(db: Int) {
@@ -2161,6 +2192,7 @@ private class AudioRenderer(
             audioType = format.audioType,
             payloadType = format.payloadType,
             mode = mode,
+            navigationStreamType = navigationStreamType,
         )
         return if (speakerphoneCall) AudioChannelMapper.playCallOnSpeaker(selection) else selection
     }
@@ -2195,20 +2227,6 @@ private class AudioRenderer(
         .setChannelMask(channelMask)
         .setEncoding(encoding)
         .build()
-
-    private fun streamType(): Int {
-        val mode = if (advancedAudioChannelMapping) {
-            AudioChannelMappingMode.AUTOMOTIVE_BUS
-        } else {
-            AudioChannelMappingMode.MOBILE_COMPATIBLE
-        }
-        return AudioChannelMapper.map(
-            audioType = format.audioType,
-            payloadType = format.payloadType,
-            mode = mode,
-            navigationStreamType = navigationStreamType,
-        ).streamType
-    }
 
     private fun aacAudioSpecificConfig(): ByteArray {
         val frequencyIndex = MediaCodecSupport.aacFrequencyIndex(format.sampleRate)
