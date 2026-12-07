@@ -1,6 +1,6 @@
 ## 0.2.22-cn.4 — 2026-12-07
 
-- **独立身份：改为自有的包名与签名。**包名从 `com.shihab.diplay.cn` 改为 `com.faatang.diplay`，发布签名换成项目自有密钥（不入仓库，CI 通过 `ANDROID_KEYSTORE_BASE64` 注入）。因此本包与官方 `com.shihab.diplay`、上游 CN 版 `com.shihab.diplay.cn` **三者可同时安装**；但与旧的 CN 版不再是升级关系，**首次安装需先卸载旧 CN 版**。debug 构建使用 `com.faatang.diplay.debug`，可与 release 版共存。
+- **独立身份：改为自有的包名与签名。**包名从 `com.shihab.diplay.cn` 改为 `com.faatang.diplay`，发布签名换成项目自有密钥（不入仓库，CI 通过 `ANDROID_KEYSTORE_BASE64` 注入）。因此本包与官方 `com.shihab.diplay`、上游 CN 版 `com.shihab.diplay.cn` **三者可同时安装**；与旧的 CN 版不再是升级关系：**旧版可原样保留**，两者并存、设置互不迁移，想只留新版时再手动卸载。debug 构建使用 `com.faatang.diplay.debug`，可与 release 版共存。
 - **应用内更新只查本仓库**：移除 Gitee 通道（本仓库不再镜像 Gitee，该通道发布的是另一个包名），保留 GitHub 与两个加速镜像；更新源指到本项目仓库。
 - 保留 cn.3 的全部内容（Android 11 导航/音乐音量分离等）。
 

@@ -169,7 +169,6 @@ keyPassword=...
 ```
 
 Environment variables win over the properties file. CI decodes `ANDROID_KEYSTORE_BASE64` into the four variables, so a release build there never needs a local key.
-`signing/diplay-cn.jks` is the retired public key of the upstream CN package; this project no longer signs with it.
 Run the release checks and build:
 
 ```sh

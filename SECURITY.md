@@ -4,9 +4,9 @@ This build is published under its own application id, `com.faatang.diplay`, and 
 
 本构建使用独立包名 `com.faatang.diplay`，并用**不在仓库内**的发布密钥签名（CI 从 `ANDROID_KEYSTORE_BASE64` secret 读取，`scripts/check_public_tree.py` 会拒绝任何进入源码树的 keystore）。因此"签名一致"只说明该 APK 由本项目密钥持有人签名，别的不证明；密钥请离线备份，一旦丢失，已安装的应用就无法再升级。
 
-The retired upstream CN key `signing/diplay-cn.jks` remains in the tree only so the older `com.shihab.diplay.cn` builds stay reproducible. **It is public and signs nothing in this fork**; it cannot authenticate an APK and it cannot update `com.faatang.diplay`.
+The upstream CN signing key is **no longer in this repository**: it was deleted together with the old package name. Older `com.shihab.diplay.cn` builds cannot be reproduced here any more, and that key can neither authenticate an APK from this project nor update `com.faatang.diplay`.
 
-已退役的上游 CN 公钥 `signing/diplay-cn.jks` 仍留在仓库里，只为旧的 `com.shihab.diplay.cn` 构建可复现。**它是公开的，且本仓库不再用它签名**：既不能证明 APK 来源，也不能升级 `com.faatang.diplay`。
+上游 CN 的签名密钥**已从本仓库删除**，并与旧包名一起移除。旧的 `com.shihab.diplay.cn` 构建不再能在此仓库复现；该密钥既不能证明本项目 APK 的来源，也不能升级 `com.faatang.diplay`。
 
 - Download only from the release pages linked in this repository. Do not install APKs forwarded in chats or hosted by unknown mirrors. A checksum from the same untrusted source does not establish publisher identity.
 - 只使用本仓库列出的 GitHub/Gitee 发布页；不要安装聊天转发或未知镜像提供的 APK。同一不可信来源附带的校验和不能证明发布者身份。

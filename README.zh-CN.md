@@ -12,7 +12,7 @@
 
 [下载最新版](https://github.com/FaaTang/DiPlay-CN/releases/latest) · [CN 优化日志](docs/CN_OPTIMIZATIONS.md) · [全部发版](https://github.com/FaaTang/DiPlay-CN/releases) · [完整说明](README.md)
 
-**签名说明：**本构建使用项目自有的发布密钥（不在仓库内）签名，包名已改为 `com.faatang.diplay`。因此它**不能覆盖升级**旧的 `com.shihab.diplay.cn`：首次安装请先卸载旧 CN 版；之后同包名的新版本可直接覆盖并保留设置。详见[签名说明](SECURITY.md)。
+**签名说明：**本构建使用项目自有的发布密钥（不在仓库内）签名，包名已改为 `com.faatang.diplay`。因此它**不会覆盖**旧的 CN 版，两个 App 可以同时安装、各自独立（旧版设置不会迁移）；之后本包的新版本可直接覆盖升级并保留设置。详见[签名说明](SECURITY.md)。
 
 ## CN 优化了什么
 

@@ -10,7 +10,7 @@
 
 [Download the latest CN build](https://github.com/FaaTang/DiPlay-CN/releases/latest) · [CN optimization log](docs/CN_OPTIMIZATIONS.md) · [All CN releases](https://github.com/FaaTang/DiPlay-CN/releases) · [Upstream DiPlay](https://github.com/shihabal3amri/DiPlay/releases/tag/v0.2.22)
 
-**Signing:** this build is signed with the project's own key, which is not stored in the repository, and uses the package name `com.faatang.diplay`. It cannot update an existing `com.shihab.diplay.cn` install: uninstall the old CN build once, or simply install this one beside it. Later builds of this package update in place. See [the signing note](SECURITY.md).
+**Signing:** this build is signed with the project's own key, which is not stored in the repository, and uses the package name `com.faatang.diplay`. It does not replace an existing `com.shihab.diplay.cn` build: the two are separate apps, an old CN install can stay in place, and settings are not migrated. Later builds of this package update in place. See [the signing note](SECURITY.md).
 
 ![DiPlay home](site/assets/home.png)
 

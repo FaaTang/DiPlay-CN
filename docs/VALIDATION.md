@@ -1,6 +1,6 @@
 # DiPlay CN 0.2.22-cn.4 — 2026-12-07
 
-- Independent identity: package `com.faatang.diplay`, signed with a project key that is not in the repository (CI injects it from `ANDROID_KEYSTORE_BASE64`). It installs beside the official `com.shihab.diplay` app and beside upstream `com.shihab.diplay.cn` builds, but it is not an upgrade of them: an existing CN install has to be uninstalled once. Debug builds use `com.faatang.diplay.debug`. The in-app updater now reads this repository only (the Gitee channel is gone). versionCode 123→124.
+- Independent identity: package `com.faatang.diplay`, signed with a project key that is not in the repository (CI injects it from `ANDROID_KEYSTORE_BASE64`). It installs beside the official `com.shihab.diplay` app and beside upstream `com.shihab.diplay.cn` builds, and it does not upgrade them: an old CN install can stay in place, the two coexist and settings are not migrated. Debug builds use `com.faatang.diplay.debug`. The in-app updater now reads this repository only (the Gitee channel is gone). versionCode 123→124.
 - Carries the cn.3 navigation/music volume fix unchanged. Physical vehicle acceptance still pending.
 
 # DiPlay CN 0.2.22-cn.3 — 2026-12-07

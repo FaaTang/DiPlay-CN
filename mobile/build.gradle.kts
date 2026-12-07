@@ -16,8 +16,8 @@ android {
     }
 
     defaultConfig {
-        // Independent identity: installs beside the official com.shihab.diplay app and beside
-        // every com.shihab.diplay.cn build from the upstream CN project.
+        // Independent identity: this package name and signing key are the project's own, so the
+        // build installs beside the official DiPlay app and beside any upstream CN build.
         applicationId = "com.faatang.diplay"
         minSdk = 25
         targetSdk = 37
