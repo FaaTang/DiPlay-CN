@@ -37,12 +37,23 @@ android {
             // ANDROID_KEYSTORE_* variables; a local build can export the same variables or
             // drop a git-ignored signing/keystore.properties with storeFile, storePassword,
             // keyAlias and keyPassword. scripts/check_public_tree.py rejects keystores.
+            // `java` already names the Java plugin extension in a Kotlin DSL script, so the
+            // properties file is parsed by hand instead of through java.util.Properties.
             val localProperties = rootProject.file("signing/keystore.properties")
-            val local = java.util.Properties().apply {
-                if (localProperties.isFile) localProperties.inputStream().use { load(it) }
+            val local = HashMap<String, String>()
+            if (localProperties.isFile) {
+                localProperties.forEachLine { line ->
+                    val entry = line.trim()
+                    if (entry.isNotEmpty() && !entry.startsWith("#")) {
+                        val separator = entry.indexOf('=')
+                        if (separator > 0) {
+                            local[entry.substring(0, separator).trim()] = entry.substring(separator + 1).trim()
+                        }
+                    }
+                }
             }
             fun setting(environment: String, property: String): String? =
-                providers.environmentVariable(environment).orNull ?: local.getProperty(property)
+                providers.environmentVariable(environment).orNull ?: local[property]
 
             setting("ANDROID_KEYSTORE_PATH", "storeFile")?.let { storeFile = file(it) }
             storePassword = setting("ANDROID_KEYSTORE_PASSWORD", "storePassword")
