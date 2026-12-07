@@ -9,7 +9,7 @@ The upstream CN signing key is **no longer in this repository**: it was deleted 
 上游 CN 的签名密钥**已从本仓库删除**，并与旧包名一起移除。旧的 `com.shihab.diplay.cn` 构建不再能在此仓库复现；该密钥既不能证明本项目 APK 的来源，也不能升级 `com.faatang.diplay`。
 
 - Download only from the release pages linked in this repository. Do not install APKs forwarded in chats or hosted by unknown mirrors. A checksum from the same untrusted source does not establish publisher identity.
-- 只使用本仓库列出的 GitHub/Gitee 发布页；不要安装聊天转发或未知镜像提供的 APK。同一不可信来源附带的校验和不能证明发布者身份。
+- 只使用本仓库的 GitHub 发布页；不要安装聊天转发或未知镜像提供的 APK。同一不可信来源附带的校验和不能证明发布者身份。
 - The two optional acceleration channels in the app use third-party mirrors for release metadata, APKs and checksums. They are convenience choices, not trusted publishers; prefer direct GitHub or Gitee when possible.
 - 应用内两个可选加速通道会通过第三方镜像获取版本信息、APK 和校验和。它们仅是便利选项，不是可信发布方；条件允许时优先使用 GitHub 直连或 Gitee。
 - The app remains on its current package name and key for update compatibility. Deleting the exposed file from a later commit would not revoke copies already made. A secure future signing identity requires a separately protected key and a migration plan, normally a new package name and a fresh install; it cannot be presented as an in-place update of the existing CN package.

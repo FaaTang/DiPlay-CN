@@ -13,9 +13,8 @@ SITE = ROOT / 'site'
 data = json.loads((SITE / 'content.json').read_text(encoding='utf-8'))
 BASE = 'https://faatang.github.io/DiPlay-CN/'
 REPO = 'https://github.com/FaaTang/DiPlay-CN'
-GITEE = 'https://gitee.com/oneeyear/DiPlay-CN'
 UPSTREAM = 'https://github.com/shihabal3amri/DiPlay'
-VERSION = '0.2.22-cn.1'
+VERSION = '0.2.22-cn.4'
 RELEASE = REPO + '/releases/latest'
 DOWNLOAD = RELEASE
 OPTIMIZATIONS = REPO + '/blob/main/docs/CN_OPTIMIZATIONS.md'
@@ -24,12 +23,11 @@ OPTIMIZATIONS = REPO + '/blob/main/docs/CN_OPTIMIZATIONS.md'
 CN = {
     'en': {
         'testScope': 'Field-tested on a 2025 BYD Han DM-i with DiLink 5.0. Other models and head-unit systems are not guaranteed; test on your own car or adapt the source.',
-        'gitee': 'Gitee (China)',
         'cnTitle': 'Added in DiPlay CN',
         'cnFeatures': [
             'Custom dashboard turn card: 1% placement sliders, size and opacity, day/night glass, trip info strip; kept across drops, cleared at the destination.',
             'Small-window navi with Off/On/Auto: Auto follows the wheel Small/Full screen navi mode over ADB, Usage Access as fallback.',
-            'In-app updates with four channels: Gitee (default), GitHub and two GitHub mirrors.',
+            'In-app updates with three channels: GitHub (default) and two GitHub mirrors.',
             'Optional delayed pause of the car Bluetooth during CarPlay; boot auto-start ADB repair; open DiPlay when the selected iPhone reconnects.',
             'Simplified Chinese fallback on unsupported head-unit languages; stable signing key so updates overlay-install and keep settings.',
         ],
@@ -38,12 +36,11 @@ CN = {
     },
     'zh-Hans': {
         'testScope': '实车验证车辆为 2025 款比亚迪汉 DM-i，车机 DiLink 5.0。其他车型、其他车机系统不保证所有功能可用；请自行测试，或拉取源代码按本车修改。',
-        'gitee': 'Gitee 国内下载',
         'cnTitle': 'DiPlay CN 增强',
         'cnFeatures': [
             '自定义仪表转向卡：1% 步进位置滑条、大小与透明度、昼夜玻璃、行程信息条；断线不清卡、到达终点自动清卡。',
             '小屏导航 关／开／自动：自动模式优先用 ADB 读方向盘「小屏/全屏导航」，读不到再用使用情况访问。',
-            '应用内更新四通道：Gitee（默认）／GitHub／两个加速镜像。',
+            '应用内更新三通道：GitHub（默认）／两个加速镜像。',
             '可选：CarPlay 期间延时暂停车机蓝牙、开机自启 ADB 修复、已选 iPhone 蓝牙重连自动连接。',
             '车机语言不支持时默认简体中文；固定签名密钥，覆盖升级保留设置。',
         ],
@@ -52,12 +49,11 @@ CN = {
     },
     'zh-Hant': {
         'testScope': '實車驗證車輛為 2025 款比亞迪漢 DM-i，車機 DiLink 5.0。其他車型、其他車機系統不保證所有功能可用；請自行測試，或拉取原始碼依本車修改。',
-        'gitee': 'Gitee 國內下載',
         'cnTitle': 'DiPlay CN 增強',
         'cnFeatures': [
             '自訂儀表轉向卡：1% 步進位置滑條、大小與透明度、晝夜玻璃、行程資訊條；斷線不清卡、到達終點自動清卡。',
             '小螢幕導航 關／開／自動：自動模式優先用 ADB 讀方向盤「小螢幕/全螢幕導航」，讀不到再用使用情況存取。',
-            '應用程式內更新四通道：Gitee（預設）／GitHub／兩個加速鏡像。',
+            '應用程式內更新三通道：GitHub（預設）／兩個加速鏡像。',
             '可選：CarPlay 期間延時暫停車機藍牙、開機自啟 ADB 修復、已選 iPhone 藍牙重連自動連線。',
             '車機語言不支援時預設簡體中文；固定簽章金鑰，覆蓋升級保留設定。',
         ],
@@ -66,12 +62,11 @@ CN = {
     },
     'ja': {
         'testScope': '実車確認は 2025 年式 BYD 漢 DM-i（DiLink 5.0）で行いました。他の車種や車載システムでの動作は保証できません。',
-        'gitee': 'Gitee（中国向け）',
         'cnTitle': 'DiPlay CN の追加機能',
         'cnFeatures': [
             '案内カードの位置、サイズ、透明度、昼夜表示、到着情報を調整できます。切断後もカードを保持し、目的地到着時に消去します。',
             '小画面ナビの「オフ／オン／自動」。自動では ADB で計器盤モードを優先して読み取り、利用できない場合は使用状況へのアクセスを使います。',
-            'アプリ内更新には Gitee（既定）、GitHub、2 つのミラーの 4 経路を使用します。検証済み APK は再ダウンロードせずインストールできます。',
+            'アプリ内更新は GitHub と 2 つのミラーの 3 経路です。検証済み APK は再ダウンロードせずインストールできます。',
             'CarPlay 中の車載 Bluetooth の遅延一時停止、起動時の ADB 修復、選択した iPhone の Bluetooth 再接続時の自動接続を選べます。',
             '未対応の車載機言語では簡体字中国語を使用します。固定の署名鍵により CN 版は上書き更新でき、設定を保持します。',
         ],
@@ -97,13 +92,13 @@ for lang, d in data.items():
 <meta property="og:title" content="DiPlay CN — CarPlay for compatible Android head units"><meta property="og:description" content="{e(d['promise'])}"><meta property="og:image" content="{BASE}assets/home.png"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
 </head><body><main>
 <header><a class="brand" href="{prefix}"><img src="{prefix}assets/icon.png" width="56" height="56" alt=""><span><strong>DiPlay CN</strong><small>{e(cn['basedOn'])}</small></span></a><nav class="languages" aria-label="Language">{nav}</nav></header>
-<section class="hero"><span class="badge">{e(d['badge'])} · <bdi>{VERSION}</bdi></span><h1>{e(d['title']).replace(chr(10),'<br>')}</h1><p class="intro">{e(d['intro'])}</p><div class="actions"><a class="button" href="{DOWNLOAD}">{e(d['download'])} <span aria-hidden="true">↓</span></a><a class="button secondary" href="{GITEE}/releases/latest">{e(cn['gitee'])} <span aria-hidden="true">↓</span></a><a class="button secondary" href="#install">{e(d['install'])}</a></div><p class="promise">{e(d['promise'])}</p><p class="note">{e(d['requires'])}</p><p class="note support-scope"><strong>{e(cn['testScope'])}</strong></p></section>
+<section class="hero"><span class="badge">{e(d['badge'])} · <bdi>{VERSION}</bdi></span><h1>{e(d['title']).replace(chr(10),'<br>')}</h1><p class="intro">{e(d['intro'])}</p><div class="actions"><a class="button" href="{DOWNLOAD}">{e(d['download'])} <span aria-hidden="true">↓</span></a><a class="button secondary" href="#install">{e(d['install'])}</a></div><p class="promise">{e(d['promise'])}</p><p class="note">{e(d['requires'])}</p><p class="note support-scope"><strong>{e(cn['testScope'])}</strong></p></section>
 <section class="gallery"><h2>{e(d['gallery'])}</h2><div class="screens">{pics}</div></section>
 <div class="grid"><section class="card" id="install"><span class="eyebrow">01</span><h2>{e(d['setup'])}</h2><ol>{''.join('<li>'+e(x)+'</li>' for x in d['steps'])}</ol><p class="note">{e(d['bssid'])}</p><a href="{REPO}/blob/main/docs/INSTALL.md">{e(d['adb'])} ↗</a></section>
 <section class="card"><span class="eyebrow">02</span><h2>{e(d['whats'])}</h2><ul>{''.join('<li>'+e(x)+'</li>' for x in d['features'])}</ul><h3>{e(cn['cnTitle'])}</h3><ul>{''.join('<li>'+e(x)+'</li>' for x in cn['cnFeatures'])}</ul><a href="{RELEASE}">{e(d['notes'])} ↗</a> · <a href="{OPTIMIZATIONS}">CN changelog ↗</a><h3>{e(d['compat'])}</h3><p>{e(d['compatText'])}</p></section></div>
 <section class="card updates"><div><h2>{e(d['follow'])}</h2><p>{e(d['followText'])}</p></div><a class="button secondary" href="https://t.me/byd_localized">{e(d['telegram'])} ↗</a></section>
 <section class="signing"><h2>{e(d['update'])}</h2><p>{e(d['updateText'])}</p><p>{e(cn['signing'])}</p></section>
 <section class="card"><h2>{e(d['diagnosticsTitle'])}</h2><p>{e(d['diagnosticsText'])}</p><a href="{REPO}/issues">{e(d['feedback'])} ↗</a> · <a href="{REPO}/issues/new">{e(d['newIssue'])} ↗</a></section>
-<footer><nav><a href="{REPO}/blob/main/docs/PRIVACY.md">{e(d["privacy"])}</a><a href="{REPO}">{e(d['source'])}</a><a href="{RELEASE}">{e(d['notes'])}</a><a href="{GITEE}">Gitee</a><a href="{UPSTREAM}">DiPlay (upstream)</a></nav><p>{e(d['footer'])}</p></footer>
+<footer><nav><a href="{REPO}/blob/main/docs/PRIVACY.md">{e(d["privacy"])}</a><a href="{REPO}">{e(d['source'])}</a><a href="{RELEASE}">{e(d['notes'])}</a><a href="{UPSTREAM}">DiPlay (upstream)</a></nav><p>{e(d['footer'])}</p></footer>
 </main></body></html>''', encoding='utf-8', newline='\n')
 print('Generated', len(data), 'language pages')

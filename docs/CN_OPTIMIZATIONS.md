@@ -365,12 +365,12 @@
 
 - 自定义转向卡：**透明度滑块**（20%–100%，默认 85%）；**白天/夜间主题自动跟随车机**——白天深色玻璃、夜间更深的半透面板，地图昼夜切换时卡片即时变色无需重连。
 - 更新通道恢复四选一：GitHub / Gitee（默认）/ 国内加速镜像 gh-proxy.com / ghproxy.net（cn.21 实测可用）。
-- APK：见 [v0.2.10-cn.25](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.25)
+- APK：见 [v0.2.10-cn.25](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.25)
 
 ## 0.2.10-cn.24 — 2026-10-04
 
 - 暂停蓝牙改为**延时执行**（修复断蓝牙导致 CarPlay 立即掉线重连）：默认连接后 10 秒再断，可选 5/10/15/30 秒（设置 → BYD 导航 → 蓝牙暂停延时）。
-- APK：见 [v0.2.10-cn.24](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.24)
+- APK：见 [v0.2.10-cn.24](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.24)
 
 ## 0.2.10-cn.23 — 2026-10-03
 
@@ -391,101 +391,101 @@
 ## 0.2.10-cn.20 — 2026-10-03
 
 - 检查更新支持**更新通道**选择：GitHub 直连 / 国内加速镜像（gh-proxy.com / ghproxy.net，默认镜像）。检查与下载都走所选通道，解决国内直连 GitHub 不可用的问题。位置：关于 → 更新通道。
-- APK：见 [v0.2.10-cn.20](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.20)
+- APK：见 [v0.2.10-cn.20](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.20)
 
 
 ## 0.2.10-cn.18 — 2026-10-03
 
 - 修复行程信息条错位：cn.16 起「自动加宽」逻辑误用卡片宽度去钳制信息条的屏幕绝对坐标，导致信息条被甩到屏幕左侧、不再跟随转向卡。现改用整块面板宽度钳制，信息条正确居中于卡片下方、加宽时贴边为止。
-- APK：见 [v0.2.10-cn.18](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.18)
+- APK：见 [v0.2.10-cn.18](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.18)
 
 ## 0.2.10-cn.17 — 2026-10-03
 
 - 新增「车辆状态卡」：与自定义转向卡同款的玻璃卡片，可独立选择内容——**车速和挡位 / 电量和续航 / 时钟和电量 / 充电状态**——以及独立的左右/上下/大小滑块，默认放左侧与转向卡（默认右侧）对称。数据经 ADB 轮询（车速/挡位 2 秒、电池 30 秒缓存），时钟无需 ADB。入口：设置 → BYD 导航 → 车辆状态卡。
-- APK：见 [v0.2.10-cn.17](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.17)
+- APK：见 [v0.2.10-cn.17](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.17)
 
 ## 0.2.10-cn.16 — 2026-10-03
 
 - 转向卡大小改为**滑块连续调节**（30%–95%，步进 5%）：此前小/中/大三档最小偏小、最大不够大；旧设置自动迁移（小→40%、中→55%、大→70%）。
 - 行程信息条（到达/时长/里程）：文字放不下时**自动加宽**并相对转向卡**居中**，超出屏幕才省略，不再显示不全。
 - 修复：蓝牙暂停功能缺 import 导致 cn.15 构建失败。
-- APK：见 [v0.2.10-cn.16](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.16)
+- APK：见 [v0.2.10-cn.16](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.16)
 
 ## 0.2.10-cn.15 — 2026-10-03
 
 - 新增「CarPlay 期间暂停车机蓝牙 · 需要 ADB」（默认关闭）：解决来电时车机蓝牙电话与 CarPlay 电话同时弹出、需手动选通道的问题。CarPlay 连接期间暂停车机蓝牙，结束自动恢复、下次握手前自动唤醒，配对不受影响。
-- APK：见 [v0.2.10-cn.15](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.15)
+- APK：见 [v0.2.10-cn.15](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.15)
 
 ## 0.2.10-cn.14 — 2026-10-03
 
 - 「开机自启 · ADB 修复（实验）」改为始终显示（此前需先开启「车辆启动后打开」才能看到，入口太隐蔽）。位置：设置 → 自动连接。
-- APK：见 [v0.2.10-cn.14](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.14)
+- APK：见 [v0.2.10-cn.14](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.14)
 
 ## 0.2.10-cn.13 — 2026-10-03
 
 - 仪表通信加固（应对「仪表简易模式」）：「仪表盘歌曲」现在同时受总开关「HUD 和仪表盘导航」控制——关掉总开关即停止**一切**向仪表的写入（导航广播、歌曲、地图暂停读取）。歌曲写入一旦失败立即放弃本会话的后续写入并记录日志，不再反复冲击仪表服务。
 - 遇到仪表简易模式的恢复步骤已写入 README（关闭所有仪表相关开关后重启/切换一次仪表主题）。
-- APK：见 [v0.2.10-cn.13](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.13)
+- APK：见 [v0.2.10-cn.13](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.13)
 
 ## 0.2.10-cn.12 — 2026-10-03
 
 - 自定义转向卡下方新增行程信息条：**xx:xx 到达 · xx小时xx分 · xx.x 公里**（预计到达时间、剩余时长、剩余里程，数据来自 CarPlay 导航元数据）。胶囊样式与转向卡一致，宽度对齐、高度随卡缩放，跟随卡片位置移动；无行程数据时自动隐藏。
-- APK：已撤回（安装解析问题反馈），功能包含在 [v0.2.10-cn.13](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.13) 中
+- APK：已撤回（安装解析问题反馈），功能包含在 [v0.2.10-cn.13](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.13) 中
 
 ## 0.2.10-cn.11 — 2026-10-03
 
 - 新增「开机自启 · ADB 修复（实验）」：设置 → 自动连接 → 开机自启开启后出现。通过车机自身 ADB 通道执行 `appops` 后台运行豁免 + doze 白名单，让开机广播能送达（部分固件拦截第三方接收器导致自启失效）。执行一次即可，固件升级后可重跑；比亚迪私有的自启动管理仍需在车机设置中手动放行。
-- APK：见 [v0.2.10-cn.11](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.11)
+- APK：见 [v0.2.10-cn.11](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.11)
 
 ## 0.2.10-cn.10 — 2026-10-03
 
 - 按用户习惯恢复桌面名 **DiPlay CN**，清除此前别名的全部痕迹（应用名、README、发版说明、更新器 UA）。包名与签名不变，仍可直接覆盖安装。
-- APK：见 [v0.2.10-cn.10](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.10)
+- APK：见 [v0.2.10-cn.10](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.10)
 
 ## 0.2.10-cn.9 — 2026-10-03
 
 - 自定义转向卡图标换为 **Material Symbols**（Apache 2.0，google/material-design-icons）：转向/缓转/急转/掉头/直行/环岛/终点全套矢量，系统蓝着色；环岛出口号改为图标右下角的圆形角标。新资源使用 `ic_turn_card_` 前缀，不与官方小组件的 `ic_maneuver_` 图标混用。
-- APK：见 [v0.2.10-cn.9](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.9)
+- APK：见 [v0.2.10-cn.9](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.9)
 
 ## 0.2.10-cn.8 — 2026-10-03
 
 - 应用内更新：关于页「检查更新」读取 GitHub 最新 Release，弹窗后直接下载 APK 并调起系统安装器；同签名覆盖安装，设置保留。`versionName` 改为完整标签（如 0.2.10-cn.8）以便比对。
 - 自定义转向卡位置改用滑块（2% 步进），拖动即时生效，替代原来 43 项的长列表弹窗。
 - 清理：移除从未成功的 Pages 发布工作流。
-- APK：见 [v0.2.10-cn.8](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.8)
+- APK：见 [v0.2.10-cn.8](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.8)
 
 ## 0.2.10-cn.7 — 2026-10-03
 
 - 桌面名短暂使用过别名（cn.10 已恢复 DiPlay CN）。包名保持 `com.shihab.diplay.cn` 不变，老用户可直接覆盖安装、设置保留。
-- APK：见 [v0.2.10-cn.7](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.7)
+- APK：见 [v0.2.10-cn.7](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.7)
 
 ## 0.2.10-cn.6 — 2026-10-03
 
 - 修复提示语不跟手：CarPlay 连接页的「N 指下滑打开设置」提示此前只在进入时写死为 3 指，改为每次按当前设置刷新（在 DiPlay 设置里改成 2 指后，提示立即显示 2 指）。
-- APK：见 [v0.2.10-cn.6](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.6)
+- APK：见 [v0.2.10-cn.6](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.6)
 
 ## 0.2.10-cn.5 — 2026-10-03
 
 - 「下滑手指数」设置移到更显眼的位置：DiPlay 应用「设置 → CarPlay 操作」第一项即可选择 2/3/4 指（无需连接 CarPlay、无需手势）。此前该设置只在 CarPlay 内部菜单里，而那菜单本身要靠下滑手势打开，在空调占用三指的车机上形成死循环。
-- APK：见 [v0.2.10-cn.5](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.5)
+- APK：见 [v0.2.10-cn.5](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.5)
 
 ## 0.2.10-cn.4 — 2026-10-03
 
 - 修复「每次都要卸载才能安装」：此前 CI 用临时运行器上随机生成的 debug 签名，每个包签名都不同，Android 拒绝覆盖更新。现在仓库内置固定的 CN 签名密钥（`signing/diplay-cn.jks`，专用一次性密钥），此后所有 CN 版本同签名，可直接覆盖安装。
 - 注意：从 cn.3 及更早版本升级到本版仍需**最后一次**卸载（签名切换），此后不再需要。
-- APK：见 [v0.2.10-cn.4](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.4)
+- APK：见 [v0.2.10-cn.4](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.4)
 
 ## 0.2.10-cn.3 — 2026-10-03
 
 - 移除悬浮 ⚙ 按钮：CarPlay 主屏图标由 iPhone 渲染且点按无回调，无法在那一排图标里加入口；改为可配置手势——设置菜单新增「打开设置 · N 指下滑（点按切换）」，可选 2/3/4 指，默认 3 指，避开比亚迪三指下滑的空调面板。
 - 自定义转向卡重画：急转（如右后方）与缓转（右前方）的箭头语义修正——缓转为约 30° 浅斜线，直角转弯为 90° 折线，急转超过 90° 并略向下指。
 - 卡片改为 iOS 风格：深色玻璃胶囊（细描边、无侧边条），箭头放在半透明圆角芯片内，蓝色 #0A84FF，距离加粗、路名次级灰。
-- APK：见 [v0.2.10-cn.3](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.3)
+- APK：见 [v0.2.10-cn.3](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.3)
 
 ## 0.2.10-cn.2 — 2026-10-03
 
 - CarPlay 画面右下角新增半透明 ⚙ 按钮，点按直接打开 DiPlay 设置。比亚迪系统把三指下滑占给了空调面板，原手势在部分车机上不可用；三指手势保留，⚙ 按钮始终可用。
-- APK：见 [v0.2.10-cn.2](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.2)
+- APK：见 [v0.2.10-cn.2](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.2)
 
 ## 0.2.10-cn.1 — 2026-10-02
 
@@ -520,7 +520,7 @@
 - 版本名改为 `0.2.8.n`：官方 0.2.8 之后，CN 每改一版加一位。
 - 转向提示卡可按 5% 步进在整个仪表盘上左右、上下移动，不再挤在中间窗口。
 - 卡片改为深色玻璃卡和几何箭头（直行、左右转、斜向、掉头、环岛、到达）。
-- APK：[v0.2.8.4-cn.1](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.8.4-cn.1)（该标签构建失败，请用 0.2.8.5）
+- APK：[v0.2.8.4-cn.1](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.8.4-cn.1)（该标签构建失败，请用 0.2.8.5）
 
 ## 0.2.8.3 — 2026-10-02（标签 v0.2.8-cn.3）
 
@@ -550,4 +550,4 @@
 - APK：[DiPlay-cn-v0.2.7-cn.1.apk](https://github.com/serein-morii/DiPlay-CN/releases/download/v0.2.7-cn.1/DiPlay-cn-v0.2.7-cn.1.apk)## 0.2.10-cn.21 — 2026-10-03
 
 - 修正版本号：cn.19 的清理脚本中途失败导致版本号提升未执行，cn.19/cn.20 两版一直以 0.2.10-cn.18 发布（应用内显示与更新判断因此错乱）。本版回到正确编号（versionCode 55）。发版流水线新增「tag 必须与 versionName 一致」的强制检查，杜绝再次发生。
-- APK：见 [v0.2.10-cn.21](https://github.com/serein-morii/DiPlay-CN/releases/tag/v0.2.10-cn.21)
+- APK：见 [v0.2.10-cn.21](https://github.com/FaaTang/DiPlay-CN/releases/tag/v0.2.10-cn.21)
