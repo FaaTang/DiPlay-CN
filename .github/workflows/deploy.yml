@@ -237,13 +237,17 @@ jobs:
               echo "Checks passed on attempt ${attempt}"
               exit 0
             fi
-            grep -nE 'Failed to fetch maven artifact|FAILED|tests completed|^e: |^error: ' \
-              "checks-${attempt}.log" | tail -40 || true
             if [ "$attempt" = 1 ]; then
               echo "::warning::checks failed on attempt 1; retrying once (a Robolectric artifact fetch is the usual transient cause)"
             fi
           done
-          tail -60 checks-2.log
+          log=checks-2.log
+          [ -f "$log" ] || log=checks-1.log
+          # Surface the real cause as annotations: those are readable through the public API,
+          # while the raw step log requires a token.
+          grep -nE 'What went wrong|FAILED|^e: |^error: |error:|Caused by|Unresolved reference|Could not|Cannot|requires|Exception' "$log" \
+            | head -12 | while IFS= read -r line; do echo "::error::${line}"; done || true
+          tail -40 "$log"
           exit 1
       - name: Build standalone release APK
         run: ./gradlew :mobile:assembleStandaloneRelease --stacktrace
