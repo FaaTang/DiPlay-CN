@@ -6,6 +6,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# A newer push to main supersedes an in-flight run, so the same tree is not tested twice.
+concurrency:
+  group: android-checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
     # ubuntu-latest moved to Ubuntu 26 on 2026-10-19; pin the image the green

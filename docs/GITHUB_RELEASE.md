@@ -6,7 +6,7 @@
 
 **下载**
 
-- APK：本 Release 附带的 `DiPlay-cn-v{{VERSION}}.apk`（Gitee 同步：https://gitee.com/oneeyear/DiPlay-CN/releases/latest）
+- APK：本 Release 附带的 `DiPlay-cn-v{{VERSION}}.apk`
 - 完整优化记录：[docs/CN_OPTIMIZATIONS.md](https://github.com/serein-morii/DiPlay-CN/blob/main/docs/CN_OPTIMIZATIONS.md)
 
 **签名风险：**为保留旧版 CN 的覆盖升级能力，当前 Android 发布签名密钥已公开；“签名一致”不能证明 APK 来自本项目。只从本仓库列出的 GitHub/Gitee 发布页下载，勿安装转发或未知镜像的 APK。详情：[SECURITY.md](https://github.com/serein-morii/DiPlay-CN/blob/main/SECURITY.md)。

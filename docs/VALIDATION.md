@@ -1,11 +1,7 @@
 # DiPlay CN 0.2.22-cn.3 — 2026-12-07
 
 - Fixes navigation volume tracking the music stream on Android 11 head units (#1, FaaTang, with unit tests): automatic navigation routing now prefers a dedicated navigation stream (14, then 15) and falls back to usage routing when the ROM rejects it; a manual 1–20 value keeps its old meaning. One Settings note reworded in eight locales; no other user-visible strings added. versionCode 122→123. Local repository workflow verification recorded in the release; physical vehicle acceptance still pending.
-- Release automation moved to `.github/workflows/deploy.yml`: a `v*-cn.*` tag push now runs gate → build → Release → Gitee mirror, and `release.yml` is a manual fallback.
-
-# DiPlay CN 0.2.22-cn.3 — 2026-12-07
-
-- Fixes navigation volume tracking music on Android 11 head units (#1, FaaTang, with unit tests): with navigation stream set to automatic, guidance now prefers a dedicated navigation stream (BYD 14, then 15) instead of usage routing that AOSP resolves to `STREAM_MUSIC`, and falls back to usage routing when the ROM rejects the stream. A manual 1–20 value keeps its previous meaning. One Settings note is reworded in eight locales; versionCode 122→123. Release automation moved to `deploy.yml` (tag-driven); `release.yml` is now a manual fallback. Physical vehicle acceptance still pending.
+- Release automation is `.github/workflows/deploy.yml` only: a `v*-cn.*` tag push runs gate → build → Release on this repository. The former `release.yml`, the Gitee mirror and the two release-maintenance workflows were removed.
 
 # DiPlay CN 0.2.22-cn.2 — 2026-11-15
 

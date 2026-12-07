@@ -2,12 +2,12 @@ name: Deploy CN Release
 
 # The deploy pipeline for DiPlay CN, modelled on PinkHunkGit's release.yml:
 # gate (cheap, decides whether this ref may ship) -> build (heavy, produces the APK)
-# -> release (publishes the GitHub Release with an auto-generated changelog)
-# -> mirror (optional Gitee upload, same script the old workflow used).
+# -> release (publishes the GitHub Release with an auto-generated changelog).
+#
+# Only this repository and only the tagged version are built and published. There is no
+# Gitee mirror and no second release path.
 #
 # This workflow owns the `v*-cn.*` tag namespace: pushing a CN release tag deploys it.
-# release.yml is kept as a manual-only fallback (workflow_dispatch) so the two never race
-# on the same tag or the same Release.
 #
 # Usage:
 #   git push origin v0.2.22-cn.3                              # tag push = full deploy
@@ -50,11 +50,6 @@ on:
         required: false
         type: boolean
         default: true
-      mirror_gitee:
-        description: 'Mirror the published APK to Gitee (needs the GITEE_TOKEN secret)'
-        required: false
-        type: boolean
-        default: true
 
 run-name: Deploy ${{ inputs.ref || github.ref_name }}
 
@@ -82,7 +77,6 @@ jobs:
       prev_tag: ${{ steps.resolve.outputs.prev_tag }}
       should_release: ${{ steps.resolve.outputs.should_release }}
       run_checks: ${{ steps.resolve.outputs.run_checks }}
-      mirror: ${{ steps.resolve.outputs.mirror }}
       draft: ${{ steps.resolve.outputs.draft }}
       prerelease: ${{ steps.resolve.outputs.prerelease }}
     steps:
@@ -101,7 +95,6 @@ jobs:
           PUBLISH: ${{ inputs.publish }}
           BRANCH_GUARD: ${{ inputs.branch_guard }}
           RUN_CHECKS: ${{ inputs.checks }}
-          MIRROR: ${{ inputs.mirror_gitee }}
           DRAFT: ${{ inputs.draft }}
           PRERELEASE: ${{ inputs.prerelease }}
         run: |
@@ -113,7 +106,6 @@ jobs:
           publish="${PUBLISH:-true}"
           guard="${BRANCH_GUARD:-true}"
           checks="${RUN_CHECKS:-true}"
-          mirror="${MIRROR:-true}"
           draft="${DRAFT:-false}"
           prerelease="${PRERELEASE:-false}"
           ref="${REQUESTED_REF:-${GITHUB_REF_NAME}}"
@@ -168,7 +160,6 @@ jobs:
             echo "prev_tag=${prev}"
             echo "should_release=${publish}"
             echo "run_checks=${checks}"
-            echo "mirror=${mirror}"
             echo "draft=${draft}"
             echo "prerelease=${prerelease}"
           } >> "$GITHUB_OUTPUT"
@@ -241,8 +232,6 @@ jobs:
           apk="DiPlay-cn-v${VERSION}.apk"
           cp mobile/build/outputs/apk/release/mobile-release.apk "$apk"
           sha256sum "$apk" > "$apk.sha256"
-          # release-notes.md is what scripts/sync_gitee_release.sh uploads as the Gitee body.
-          sed "s/{{VERSION}}/${VERSION}/g" docs/GITHUB_RELEASE.md > release-notes.md
           {
             echo "### Built ${apk}"
             echo
@@ -257,7 +246,6 @@ jobs:
           path: |
             DiPlay-cn-v${{ needs.gate.outputs.version }}.apk
             DiPlay-cn-v${{ needs.gate.outputs.version }}.apk.sha256
-            release-notes.md
           if-no-files-found: error
           retention-days: 7
 
@@ -333,8 +321,7 @@ jobs:
           tag_name: ${{ needs.gate.outputs.tag }}
           name: DiPlay CN ${{ needs.gate.outputs.version }}
           body_path: ${{ steps.changelog.outputs.path }}
-          # Only the APK and its checksum are Release assets; release-notes.md stays internal
-          # (the Gitee mirror reads it from the build artifact).
+          # Only the APK and its checksum are Release assets.
           files: |
             release-assets/DiPlay-cn-v${{ needs.gate.outputs.version }}.apk
             release-assets/DiPlay-cn-v${{ needs.gate.outputs.version }}.apk.sha256
@@ -359,33 +346,3 @@ jobs:
             echo "- Previous tag: \`${PREV_TAG:-none}\`"
             echo "- Release: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
           } >> "$GITHUB_STEP_SUMMARY"
-
-  mirror_gitee:
-    name: Mirror APK to Gitee
-    needs:
-      - gate
-      - release
-    # A draft Release is not public yet, so it must not be mirrored to Gitee.
-    if: needs.gate.outputs.should_release == 'true' && needs.gate.outputs.mirror == 'true' && needs.gate.outputs.draft == 'false'
-    # macOS like release.yml: the cross-border upload from an Ubuntu runner truncated the APK.
-    runs-on: macos-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.ref || github.ref }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: deploy-assets
-      - name: Sync APK to Gitee
-        env:
-          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
-          RELEASE_TAG: ${{ needs.gate.outputs.tag }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -z "${GITEE_TOKEN:-}" ]; then
-            echo "::warning::GITEE_TOKEN is not configured; skipping the Gitee mirror"
-            exit 0
-          fi
-          bash scripts/sync_gitee_release.sh

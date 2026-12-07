@@ -30,7 +30,7 @@ values / zh-rCN / zh-rTW / es / ru / ar / uk 全部要加（zh-TW 手写，繁�
 
 - `REQUEST_INSTALL_PACKAGES`（common manifest；历史上在 0.2.11 rebase 丢过一次，导致所有通道更新都不弹安装器）
 - FileProvider authorities：CN 的 `${applicationId}.update`（update_paths.xml）必须在
-- `signing/diplay-cn.jks`、applicationId `com.shihab.diplay.cn`、versionName/tag 一致（release.yml 强制）
+- `signing/diplay-cn.jks`、applicationId `com.shihab.diplay.cn`、versionName/tag 一致（deploy.yml 的 gate 强制）
 - `app_name` 在 values(EN) 里本来就是 `DiPlay`——别误报，CN 桌面标签在 activity-alias 上
 
 ## 版本与杂项
