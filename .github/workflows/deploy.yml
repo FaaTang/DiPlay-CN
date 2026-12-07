@@ -1,0 +1,373 @@
+name: Deploy CN Release
+
+# The deploy pipeline for DiPlay CN, modelled on PinkHunkGit's release.yml:
+# gate (cheap, decides whether this ref may ship) -> build (heavy, produces the APK)
+# -> release (publishes the GitHub Release with an auto-generated changelog)
+# -> mirror (optional Gitee upload, same script the old workflow used).
+#
+# This workflow owns the `v*-cn.*` tag namespace: pushing a CN release tag deploys it.
+# release.yml is kept as a manual-only fallback (workflow_dispatch) so the two never race
+# on the same tag or the same Release.
+#
+# Usage:
+#   git push origin v0.2.22-cn.3                              # tag push = full deploy
+#   gh workflow run deploy.yml -f ref=v0.2.22-cn.3            # or deploy a tag by hand
+#   gh workflow run deploy.yml -f ref=main -f publish=false   # build only, no Release
+#   gh workflow run deploy.yml -f ref=v0.2.22-cn.3 -f checks=false   # hotfix, skip tests
+
+on:
+  push:
+    tags:
+      - 'v*-cn.*'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Commit, branch or tag to deploy (empty = the ref this run was started from)'
+        required: false
+        type: string
+      publish:
+        description: 'Create / update the GitHub Release (needs a vX.Y.Z-cn.N tag)'
+        required: false
+        type: boolean
+        default: true
+      draft:
+        description: 'Publish the Release as a draft'
+        required: false
+        type: boolean
+        default: false
+      prerelease:
+        description: 'Mark the Release as a pre-release'
+        required: false
+        type: boolean
+        default: false
+      checks:
+        description: 'Run unit tests and lintRelease before building the APK'
+        required: false
+        type: boolean
+        default: true
+      branch_guard:
+        description: 'Require the deployed commit to be on the release branch'
+        required: false
+        type: boolean
+        default: true
+      mirror_gitee:
+        description: 'Mirror the published APK to Gitee (needs the GITEE_TOKEN secret)'
+        required: false
+        type: boolean
+        default: true
+
+run-name: Deploy ${{ inputs.ref || github.ref_name }}
+
+permissions:
+  contents: read
+
+concurrency:
+  # Never let two deploys of the same ref race on the same Release / tag.
+  group: deploy-cn-${{ inputs.ref || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_BRANCH: ${{ vars.RELEASE_BRANCH || 'main' }}
+  OFFICIAL_APK_URL: https://github.com/shihabal3amri/DiPlay/releases/download/v0.2.14/DiPlay-0.2.14.apk
+  OFFICIAL_APK_SHA256: 62b31f79db32bc7c85013ae830460b697a5952fad571ed0030b97341dde0b2e3
+
+jobs:
+  gate:
+    name: Verify deploy trigger
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      prev_tag: ${{ steps.resolve.outputs.prev_tag }}
+      should_release: ${{ steps.resolve.outputs.should_release }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          # Tags and full history are needed for the version upgrade check and the changelog.
+          fetch-depth: 0
+
+      - name: Resolve ref and version
+        id: resolve
+        shell: bash
+        env:
+          REQUESTED_REF: ${{ inputs.ref }}
+          PUBLISH: ${{ inputs.publish }}
+          BRANCH_GUARD: ${{ inputs.branch_guard }}
+        run: |
+          set -euo pipefail
+
+          # Defaults hold for a tag-triggered run, where the inputs are empty.
+          publish="${PUBLISH:-true}"
+          guard="${BRANCH_GUARD:-true}"
+          ref="${REQUESTED_REF:-${GITHUB_REF_NAME}}"
+          echo "Deploy ref: ${ref}"
+
+          if git rev-parse --verify "refs/tags/${ref}^{commit}" >/dev/null 2>&1; then
+            tag="$ref"
+            version="${tag#v}"
+            if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?-cn\.[0-9]+$ ]]; then
+              echo "::error::Tag ${tag} is not a CN release tag (expected vX.Y.Z-cn.N); the APK versionName and the tag must match."
+              exit 1
+            fi
+            echo "Deploying tag ${tag}"
+
+            # Tag and versionCode must be upgradeable over every prior CN release.
+            python3 scripts/check_release_version.py "$tag"
+            prev="$(git describe --tags --abbrev=0 --match 'v*-cn.*' "${tag}^" 2>/dev/null || true)"
+          else
+            # Branch / commit deploy: allowed for build-only runs, never for a Release.
+            version="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' mobile/build.gradle.kts | head -1)"
+            if [ -z "$version" ]; then
+              echo "::error::mobile/build.gradle.kts declares no versionName"
+              exit 1
+            fi
+            if [ "$publish" = "true" ]; then
+              echo "::error::Ref ${ref} is not a tag. Pass a vX.Y.Z-cn.N tag, or set publish=false for a build-only run."
+              exit 1
+            fi
+            tag=""
+            echo "Deploying non-tag ref ${ref} (versionName ${version}, build only)"
+            prev="$(git describe --tags --abbrev=0 --match 'v*-cn.*' HEAD 2>/dev/null || true)"
+          fi
+
+          if [ "$guard" = "true" ]; then
+            if ! git rev-parse --verify "origin/${RELEASE_BRANCH}" >/dev/null 2>&1; then
+              echo "::error::Release branch ${RELEASE_BRANCH} does not exist on origin; set the RELEASE_BRANCH repository variable."
+              exit 1
+            fi
+            if git merge-base --is-ancestor "$GITHUB_SHA" "origin/${RELEASE_BRANCH}"; then
+              echo "Commit is on ${RELEASE_BRANCH}"
+            else
+              echo "::error::$GITHUB_SHA is not on ${RELEASE_BRANCH}. Merge it first, or run with branch_guard=false."
+              exit 1
+            fi
+          else
+            echo "::warning::Branch guard disabled for ${GITHUB_SHA}"
+          fi
+
+          {
+            echo "tag=${tag}"
+            echo "version=${version}"
+            echo "prev_tag=${prev}"
+            echo "should_release=${publish}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: The release notes template must use the version placeholder
+        run: grep -q '{{VERSION}}' docs/GITHUB_RELEASE.md
+
+  build:
+    name: Build release APK
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 0
+      - name: Reject credential files in public source
+        run: python3 scripts/check_public_tree.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-37.0 build-tools;36.0.0 ndk;28.2.13676358
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Provision runtime identity from official v0.2.14 APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$RUNNER_TEMP/DiPlay-0.2.14.apk"
+          assets="$RUNNER_TEMP/auth-assets"
+          curl -fsSL -o "$apk" "$OFFICIAL_APK_URL"
+          python3 scripts/extract_official_identity.py "$apk" "$assets" "$OFFICIAL_APK_SHA256"
+          echo "DIPLAY_AUTH_ASSETS_DIR=$assets" >> "$GITHUB_ENV"
+      - name: Unit tests and release lint
+        if: inputs.checks != false
+        run: |
+          if ! ./gradlew :shared:testDebugUnitTest :common:testDebugUnitTest :mobile:lintRelease --stacktrace > checks.log 2>&1; then
+            grep -nE 'FAILED|tests completed|^e: |^error: ' checks.log | tail -60 || true
+            tail -60 checks.log
+            exit 1
+          fi
+      - name: Build standalone release APK
+        run: ./gradlew :mobile:assembleStandaloneRelease --stacktrace
+      - name: Save build diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-failure-diagnostics
+          path: |
+            checks.log
+            common/build/test-results/testDebugUnitTest/
+            shared/build/test-results/testDebugUnitTest/
+            mobile/build/reports/lint-results-release.html
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Verify identity is inside the APK and not in git
+        run: |
+          set -euo pipefail
+          python3 scripts/check_public_tree.py
+          python3 scripts/verify_apk_identity.py mobile/build/outputs/apk/release/mobile-release.apk
+      - name: Prepare release files
+        shell: bash
+        env:
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: |
+          set -euo pipefail
+          apk="DiPlay-cn-v${VERSION}.apk"
+          cp mobile/build/outputs/apk/release/mobile-release.apk "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+          # release-notes.md is what scripts/sync_gitee_release.sh uploads as the Gitee body.
+          sed "s/{{VERSION}}/${VERSION}/g" docs/GITHUB_RELEASE.md > release-notes.md
+          {
+            echo "### Built ${apk}"
+            echo
+            echo '```'
+            cat "$apk.sha256"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload release assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-assets
+          path: |
+            DiPlay-cn-v${{ needs.gate.outputs.version }}.apk
+            DiPlay-cn-v${{ needs.gate.outputs.version }}.apk.sha256
+            release-notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish GitHub Release
+    needs:
+      - gate
+      - build
+    if: needs.gate.outputs.should_release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 0
+
+      - name: Download release assets
+        uses: actions/download-artifact@v4
+        with:
+          name: deploy-assets
+          path: release-assets
+
+      - name: Generate changelog
+        id: changelog
+        shell: bash
+        env:
+          TAG: ${{ needs.gate.outputs.tag }}
+          VERSION: ${{ needs.gate.outputs.version }}
+          PREV_TAG: ${{ needs.gate.outputs.prev_tag }}
+        run: |
+          set -euo pipefail
+
+          # Curated user-facing notes, with this version filled in.
+          sed "s/{{VERSION}}/${VERSION}/g" docs/GITHUB_RELEASE.md > notes.md
+
+          # Commit list since the previous CN tag, folded away like PinkHunkGit does.
+          if [ -z "${PREV_TAG}" ]; then
+            RANGE="${TAG}"
+            COMMITS="$(git log -50 --no-merges --pretty=format:'- %s' "$TAG")"
+          else
+            RANGE="${PREV_TAG}..${TAG}"
+            COMMITS="$(git log "$RANGE" --no-merges --pretty=format:'- %s')"
+          fi
+
+          {
+            echo
+            echo "<details><summary>Commits ${RANGE}</summary>"
+            echo
+            if [ -z "$COMMITS" ]; then
+              echo "No commits recorded."
+            else
+              printf '%s\n' "$COMMITS"
+            fi
+            echo
+            echo "</details>"
+            if [ -n "${PREV_TAG}" ]; then
+              echo
+              echo "---"
+              echo "**Full changelog**: [${PREV_TAG}...${TAG}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${PREV_TAG}...${TAG})"
+            fi
+          } >> notes.md
+
+          echo "path=notes.md" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update Release
+        uses: softprops/action-gh-release@v2
+        with:
+          # A re-run updates the same Release instead of failing on a duplicate.
+          tag_name: ${{ needs.gate.outputs.tag }}
+          name: DiPlay CN ${{ needs.gate.outputs.version }}
+          body_path: ${{ steps.changelog.outputs.path }}
+          # Only the APK and its checksum are Release assets; release-notes.md stays internal
+          # (the Gitee mirror reads it from the build artifact).
+          files: |
+            release-assets/DiPlay-cn-v${{ needs.gate.outputs.version }}.apk
+            release-assets/DiPlay-cn-v${{ needs.gate.outputs.version }}.apk.sha256
+          draft: ${{ inputs.draft }}
+          prerelease: ${{ inputs.prerelease }}
+          overwrite_files: true
+          make_latest: ${{ inputs.prerelease != true && inputs.draft != true }}
+          generate_release_notes: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy summary
+        env:
+          TAG: ${{ needs.gate.outputs.tag }}
+          VERSION: ${{ needs.gate.outputs.version }}
+          PREV_TAG: ${{ needs.gate.outputs.prev_tag }}
+        run: |
+          {
+            echo "### Deployed ${TAG}"
+            echo
+            echo "- APK: \`DiPlay-cn-v${VERSION}.apk\`"
+            echo "- Previous tag: \`${PREV_TAG:-none}\`"
+            echo "- Release: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  mirror_gitee:
+    name: Mirror APK to Gitee
+    needs:
+      - gate
+      - release
+    # A draft Release is not public yet, so it must not be mirrored to Gitee.
+    if: needs.gate.outputs.should_release == 'true' && inputs.mirror_gitee != false && inputs.draft != true
+    # macOS like release.yml: the cross-border upload from an Ubuntu runner truncated the APK.
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: deploy-assets
+      - name: Sync APK to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          RELEASE_TAG: ${{ needs.gate.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${GITEE_TOKEN:-}" ]; then
+            echo "::warning::GITEE_TOKEN is not configured; skipping the Gitee mirror"
+            exit 0
+          fi
+          bash scripts/sync_gitee_release.sh

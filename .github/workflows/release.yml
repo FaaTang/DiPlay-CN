@@ -1,9 +1,15 @@
-name: Release Chinese APK
+name: Release Chinese APK (manual fallback)
+
+# Superseded by deploy.yml, which now owns the `v*-cn.*` tag push path (gate -> build ->
+# GitHub Release -> Gitee mirror). This workflow no longer triggers on a tag push, so the
+# two can never race on the same tag or the same Release.
+#
+# Emergency use only: dispatch it on the release tag itself, because the version checks
+# below compare the tag with mobile/build.gradle.kts:
+#   gh workflow run release.yml --ref v0.2.22-cn.3
 
 on:
-  push:
-    tags:
-      - 'v*-cn.*'
+  workflow_dispatch:
 
 permissions:
   contents: read
