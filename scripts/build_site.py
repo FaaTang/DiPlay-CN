@@ -11,8 +11,8 @@ from html import escape as e
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
 data = json.loads((SITE / 'content.json').read_text(encoding='utf-8'))
-BASE = 'https://serein-morii.github.io/DiPlay-CN/'
-REPO = 'https://github.com/serein-morii/DiPlay-CN'
+BASE = 'https://faatang.github.io/DiPlay-CN/'
+REPO = 'https://github.com/FaaTang/DiPlay-CN'
 GITEE = 'https://gitee.com/oneeyear/DiPlay-CN'
 UPSTREAM = 'https://github.com/shihabal3amri/DiPlay'
 VERSION = '0.2.22-cn.1'
