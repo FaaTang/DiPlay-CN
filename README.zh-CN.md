@@ -1,6 +1,6 @@
 # DiPlay CN
 
-本仓库基于上游 DiPlay `v0.2.22`。桌面名称为 **DiPlay CN**，包名为 `com.faatang.diplay`，是独立构建：可与官方正式版、以及上游 CN 版（`com.shihab.diplay.cn`）同时安装。
+本仓库基于上游 DiPlay `v0.2.22`。桌面名称为 **CarPlayDIY**，包名为 `com.faatang.diplay`，是独立构建：可与官方正式版、以及上游 CN 版（`com.shihab.diplay.cn`）同时安装。
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 

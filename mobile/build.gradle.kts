@@ -21,8 +21,8 @@ android {
         applicationId = "com.faatang.diplay"
         minSdk = 25
         targetSdk = 37
-        versionCode = 124
-        versionName = "0.2.22-cn.4"
+        versionCode = 125
+        versionName = "0.2.22-cn.5"
 
     }
 

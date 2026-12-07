@@ -1,3 +1,8 @@
+## 0.2.22-cn.5 — 2026-12-07
+
+- **应用名称改为 `CarPlayDIY`**：桌面图标与应用信息里的名称统一为 `CarPlayDIY`，8 种语言一致；应用内「应用名称」选项（DiPlayCN / CarPlay / 导航 / 地图 / 车载互联 / 多媒体）仍可切换。包名与签名不变，可直接覆盖升级 cn.4。
+- 其余与 cn.4 相同：独立包名 `com.faatang.diplay` + 自有签名、应用内更新只查本仓库、Android 11 导航/音乐音量分离修复。
+
 ## 0.2.22-cn.4 — 2026-12-07
 
 - **独立身份：改为自有的包名与签名。**包名从 `com.shihab.diplay.cn` 改为 `com.faatang.diplay`，发布签名换成项目自有密钥（不入仓库，CI 通过 `ANDROID_KEYSTORE_BASE64` 注入）。因此本包与官方 `com.shihab.diplay`、上游 CN 版 `com.shihab.diplay.cn` **三者可同时安装**；与旧的 CN 版不再是升级关系：**旧版可原样保留**，两者并存、设置互不迁移，想只留新版时再手动卸载。debug 构建使用 `com.faatang.diplay.debug`，可与 release 版共存。
