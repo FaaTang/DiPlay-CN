@@ -272,7 +272,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          apksigner verify --print-certs mobile/build/outputs/apk/release/mobile-release.apk | tee signer.txt
+          apk="mobile/build/outputs/apk/release/mobile-release.apk"
+          # apksigner lives under build-tools, not on PATH.
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$apksigner" ]; then
+            echo "::warning::apksigner not found under $ANDROID_HOME/build-tools; skipping the certificate print"
+            exit 0
+          fi
+          "$apksigner" verify --print-certs "$apk" | tee signer.txt
           {
             echo "### Signer"
             echo '```'
